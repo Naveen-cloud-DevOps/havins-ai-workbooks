@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate Maker | Havins AI Workbooks</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>@page{size:A4 landscape;margin:0} @media print{.cert{page-break-after:always}}</style>
+</head>
+<body class="certpage">
+<div class="certform no-print" id="form"></div>
+<div id="certs"></div>
+<script src="assets/js/diagrams.js"></script>
+<script>
+const LV = {1:["Learn to AI","AI Explorer","e8590c"],2:["Use AI","AI Creator","0c8599"],3:["Think, Challenge & Lead with AI","AI Innovator","4c3bcf"],4:["Build & Shape AI","AI Architect","c2255c"]};
+const q = new URLSearchParams(location.search);
+const all = q.has('all');
+let lv = +(q.get('level') || 1);
+function score(l){ try { return JSON.parse(localStorage.getItem('hv'+l+':final')||'null'); } catch(e){ return null; } }
+function owner(l){ try { return JSON.parse(localStorage.getItem('hv'+l+':owner')||'""'); } catch(e){ return ''; } }
+const f = document.getElementById('form');
+if (!HV.PRINT) f.innerHTML = `<h2>🏅 Certificate Maker</h2>
+ <div class="formgrid"><label>Level</label><select id="l">${Object.keys(LV).map(k=>`<option value="${k}" ${+k===lv?'selected':''}>Level ${k}: ${LV[k][0]} (${LV[k][1]})</option>`).join('')}</select>
+ <label>Student name</label><input id="n" value="${HV.esc(owner(lv))}" placeholder="Student name">
+ <label>School</label><input id="s" placeholder="School name">
+ <label>Teacher / principal</label><input id="t" placeholder="Teacher name">
+ <label>Date</label><input id="d" value="${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}"></div>
+ <p id="sc" class="notice" style="margin-top:12px"></p>
+ <p><button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button> <a class="btn ghost" href="index.html">⌂ Home</a></p>`;
+function cert(l, name, school, teacher, date){
+  const [title, badge, col] = LV[l];
+  const id = 'HAV-L'+l+'-'+(Math.abs([...(name||'x')+date].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%1e6).toString().padStart(6,'0');
+  return `<div class="cert lv${l}" style="--c1:#${col}">
+   <div class="corner c1"></div><div class="corner c2"></div><div class="frame"></div>
+   <div class="mascot">${HV.mascot()}</div>
+   <div class="badge">🏅<br>${badge}</div>
+   <div class="inner">
+     <div class="sub">Havins AI Education Programme</div>
+     <h1>Certificate of Achievement</h1>
+     <div style="font-size:19px;margin-top:14px">This certificate is proudly presented to</div>
+     <div class="name">${name ? HV.esc(name) : '&nbsp;'}</div>
+     <div style="font-weight:700;color:#495057">${school ? HV.esc(school) : '&nbsp;'}</div>
+     <p class="txt">for successfully completing <b>Level ${l}: ${title}</b>, including the chapter AI labs, worksheets, the capstone project and the final review, and for using AI thoughtfully, safely and honestly. Awarded the title <b>${badge}</b>.</p>
+     <div class="sigs"><div>${teacher?HV.esc(teacher):''}<br><small>Teacher / Principal</small></div><div>${HV.esc(date||'')}<br><small>Date</small></div></div>
+   </div>
+   <div class="cid">Certificate ID: ${id}</div></div>`;
+}
+function draw(){
+  const box = document.getElementById('certs');
+  if (all) { box.innerHTML = [1,2,3,4].map(l=>cert(l,'','','','')).join(''); return; }
+  const g = id => (document.getElementById(id)||{}).value || '';
+  lv = +(g('l') || lv);
+  box.innerHTML = cert(lv, g('n'), g('s'), g('t'), g('d'));
+  const sc = document.getElementById('sc'), s = score(lv);
+  if (sc) sc.innerHTML = s==null ? 'ℹ️ No Final Review Test score saved in this browser for this level yet. A teacher can still issue the certificate after checking the criteria.' : (s>=60 ? `✅ Final Review Test best score on this device: <b>${s}%</b>. Requirement met!` : `⚠️ Final Review Test best score: <b>${s}%</b>. 60% is needed. Keep practising!`);
+}
+f.addEventListener('input', draw); draw();
+document.documentElement.setAttribute('data-ready','1');
+</script>
+</body>
+</html>
